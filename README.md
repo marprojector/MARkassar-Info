@@ -1,4 +1,5 @@
-# MARkassar Info
+# MARkassar Info https://markassar-info.vercel.app/
+
 
 Portal berita Makassar dan Sulawesi Selatan dengan data server-side dari GNews API, RSS resmi ANTARA Makassar, dan fallback Google News RSS.
 
