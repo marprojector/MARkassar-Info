@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MARkassar Info
 
-## Getting Started
+Portal berita Makassar dan Sulawesi Selatan dengan data server-side dari GNews API, RSS resmi ANTARA Makassar, dan fallback Google News RSS.
 
-First, run the development server:
+## Menjalankan Lokal
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## GNews API
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Buat akun di [GNews](https://gnews.io/).
+2. Salin API key ke `.env.local`:
 
-## Learn More
+```env
+GNEWS_API_KEY=isi_key_di_sini
+```
 
-To learn more about Next.js, take a look at the following resources:
+Key hanya dipakai di server melalui `src/lib/news.ts`. Jangan commit `.env.local` atau menaruh key di komponen client.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Jika key belum tersedia atau GNews sedang tidak dapat diakses, aplikasi memakai RSS resmi ANTARA Makassar yang menyediakan foto artikel nyata. Google News RSS menjadi fallback terakhir; artikel tanpa foto dari sumber akan memakai ilustrasi lokal agar tidak mengklaim foto yang bukan milik artikel.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Berita diperbarui saat halaman dibuka dan halaman yang sedang terlihat melakukan refresh otomatis setiap lima menit. Ini bukan websocket live; jeda maksimal mengikuti cache provider dan interval refresh.
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### GitHub
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Buat repository baru di GitHub.
+2. Di folder project, jalankan `git init`, `git add .`, `git commit -m "Initial MARkassar Info"`, lalu tambahkan remote GitHub dan `git push`.
+3. Pastikan `.env.local` tidak ikut di-push. File `.env.example` aman untuk disimpan sebagai template.
+
+### Vercel
+
+1. Buka [vercel.com/new](https://vercel.com/new) dan pilih **Import Git Repository**.
+2. Pilih repository GitHub project ini.
+3. Framework akan terdeteksi sebagai Next.js; gunakan build command `npm run build`.
+4. Pada **Environment Variables**, tambahkan `GNEWS_API_KEY` jika ingin GNews menjadi provider utama.
+5. Klik **Deploy**. Setiap push baru ke branch production akan membuat deployment baru otomatis.
+
+Di Vercel atau platform hosting lain:
+
+1. Set environment variable `GNEWS_API_KEY` pada Project Settings.
+2. Deploy dengan build command `npm run build`.
+
+Endpoint publik tersedia di `/api/news?limit=6` dan menggunakan cache respons lima menit. Kartu berita menampilkan nama media serta membuka artikel sumber asli di tab baru. Pastikan penggunaan gambar dan atribusi mengikuti lisensi/provider yang dipilih sebelum dipakai untuk publikasi komersial.
+
+## Pemeriksaan
+
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
