@@ -69,6 +69,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
               <span className="live-dot" aria-hidden="true" /> Makassar, Sulawesi Selatan
             </span>
             <div className="nav-links">
+              <Link href="/">Beranda</Link>
               <Link href="/berita">Berita</Link>
               <Link href="/jelajah">Jelajah</Link>
               <Link href="/event">Event</Link>
@@ -79,6 +80,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                 <span aria-hidden="true">☰</span>
               </summary>
               <div className="mobile-menu-panel">
+                <Link href="/">Beranda</Link>
                 <Link href="/berita">Berita</Link>
                 <Link href="/jelajah">Jelajah</Link>
                 <Link href="/event">Event</Link>

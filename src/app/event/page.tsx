@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getOSMEvents, type EventItem } from "@/src/lib/osm";
 import { getEventNews } from "@/src/lib/events-from-news";
 import EventCard from "@/src/components/EventCard";
+import BackToHome from "@/src/components/BackToHome";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,7 @@ export default async function EventPage() {
 
   return (
     <div className="page-shell">
+      <BackToHome />
       <section className="intro intro--page" aria-labelledby="event-title">
         <div>
           <p className="eyebrow">Agenda kota • OSM + Berita</p>

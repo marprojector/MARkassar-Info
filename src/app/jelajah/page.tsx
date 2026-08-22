@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getOSMPlaces } from "@/src/lib/osm";
 import PlaceCard from "@/src/components/PlaceCard";
+import BackToHome from "@/src/components/BackToHome";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +33,7 @@ export default async function JelajahPage({ searchParams }: { searchParams: Sear
 
   return (
     <div className="page-shell">
+      <BackToHome />
       <section className="intro intro--page" aria-labelledby="jelajah-title">
         <div>
           <p className="eyebrow">Direktori lokal • OpenStreetMap</p>

@@ -6,6 +6,7 @@ import { getOSMEventById } from "@/src/lib/osm";
 import Map from "@/src/components/Map";
 import ReviewList from "@/src/components/ReviewList";
 import ReviewForm from "@/src/components/ReviewForm";
+import BackToHome from "@/src/components/BackToHome";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,7 @@ export default async function EventDetailPage({ params }: { params: Params }) {
 
   return (
     <div className="page-shell">
+      <BackToHome />
       <article className="detail">
         <header className="detail-head">
           <p className="eyebrow">{event.category ? `Event • ${event.category}` : "Event"}</p>

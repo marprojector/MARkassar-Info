@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getOSMEvents, getOSMPlaces, type EventItem } from "@/src/lib/osm";
 import { getEventNews } from "@/src/lib/events-from-news";
 import Map, { type MapMarker } from "@/src/components/Map";
+import BackToHome from "@/src/components/BackToHome";
 
 export const dynamic = "force-dynamic";
 
@@ -49,6 +50,7 @@ export default async function PetaPage() {
 
   return (
     <div className="page-shell">
+      <BackToHome />
       <section className="intro intro--page" aria-labelledby="peta-title">
         <div>
           <p className="eyebrow">Peta interaktif • OpenStreetMap</p>

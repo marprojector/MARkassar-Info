@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getMakassarNews } from "@/src/lib/news";
+import BackToHome from "@/src/components/BackToHome";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ export default async function BeritaPage() {
 
   return (
     <div className="page-shell">
+      <BackToHome />
       <section className="intro intro--page" aria-labelledby="berita-title">
         <div>
           <p className="eyebrow">Makassar • {news.provider}</p>
