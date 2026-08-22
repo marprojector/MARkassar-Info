@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: markassar-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: markassar
+    ports:
+      - "5432:5432"
+    volumes:
+      - markassar-pg:/var/lib/postgresql/data
+
+volumes:
+  markassar-pg:

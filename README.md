@@ -1,60 +1,81 @@
 # MARkassar Info https://markassar-info.vercel.app/
 
 
-Portal berita Makassar dan Sulawesi Selatan dengan data server-side dari GNews API, RSS resmi ANTARA Makassar, dan fallback Google News RSS.
+Portal berita & direktori gaya hidup lokal Makassar dan Sulawesi Selatan. Konten wisata, kuliner, dan event **diambil otomatis & realtime** — dari OpenStreetMap untuk wisata/kuliner & venue event, ditambah event yang disaring dari pipeline berita. Review pengguna tampil langsung (tanpa moderasi admin).
 
-## Menjalankan Lokal
+## Fitur
+
+- **Berita lokal realtime** — dari GNews API, RSS ANTARA Makassar, dan fallback Google News RSS; cache 5 menit, auto-refresh.
+- **Jelajah** — direktori wisata & kuliner yang **diambil otomatis dari OpenStreetMap** (Overlay Overpass API, gratis tanpa API key), dengan filter kategori.
+- **Event kota** — venue event dari OpenStreetMap + kegiatan yang **disaring otomatis dari berita** Makassar.
+- **Peta lokasi** — Leaflet + OpenStreetMap dengan penanda untuk tiap tempat & event.
+- **Review pengguna** — form review di tiap halaman tempat/event; tampil langsung (auto-approve) + live feed (SSE + polling).
+
+## Tech stack
+
+- **Next.js 16** (App Router), React 19, TypeScript (strict), Tailwind v4.
+- **Postgres** + **Drizzle ORM** (`postgres` driver) — hanya untuk tabel `reviews`.
+- **OpenStreetMap Overpass API** untuk sumber wisata/kuliner/event (gratis, tanpa key).
+- **Leaflet** + OpenStreetMap (plain `leaflet` di client component).
+- **Zod** untuk validasi input.
+
+## Menjalankan lokal
 
 ```bash
 npm install
 cp .env.example .env.local
+```
+
+Isi `.env.local`:
+
+```env
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/markassar
+GNEWS_API_KEY=           # opsional, agar GNews jadi sumber utama berita
+```
+
+Jalankan Postgres lokal (docker):
+
+```bash
+docker compose up -d
+```
+
+Buat tabel review:
+
+```bash
+npm run db:generate
+npm run db:migrate
+```
+
+Lalu:
+
+```bash
 npm run dev
 ```
 
-Buka `http://localhost:3000`.
+Buka <http://localhost:3000>. Konten wisata/kuliner/event langsung muncul dari OpenStreetMap — tidak perlu seed manual. Review butuh `DATABASE_URL` (Postgres); tanpa itu, seluruh konten lain tetap tampil karena di-fetch dari OSM.
 
-## GNews API
-
-1. Buat akun di [GNews](https://gnews.io/).
-2. Salin API key ke `.env.local`:
-
-```env
-GNEWS_API_KEY=isi_key_di_sini
-```
-
-Key hanya dipakai di server melalui `src/lib/news.ts`. Jangan commit `.env.local` atau menaruh key di komponen client.
-
-Jika key belum tersedia atau GNews sedang tidak dapat diakses, aplikasi memakai RSS resmi ANTARA Makassar yang menyediakan foto artikel nyata. Google News RSS menjadi fallback terakhir; artikel tanpa foto dari sumber akan memakai ilustrasi lokal agar tidak mengklaim foto yang bukan milik artikel.
-
-Berita diperbarui saat halaman dibuka dan halaman yang sedang terlihat melakukan refresh otomatis setiap lima menit. Ini bukan websocket live; jeda maksimal mengikuti cache provider dan interval refresh.
-
-## Deployment
-
-### GitHub
-
-1. Buat repository baru di GitHub.
-2. Di folder project, jalankan `git init`, `git add .`, `git commit -m "Initial MARkassar Info"`, lalu tambahkan remote GitHub dan `git push`.
-3. Pastikan `.env.local` tidak ikut di-push. File `.env.example` aman untuk disimpan sebagai template.
-
-### Vercel
-
-1. Buka [vercel.com/new](https://vercel.com/new) dan pilih **Import Git Repository**.
-2. Pilih repository GitHub project ini.
-3. Framework akan terdeteksi sebagai Next.js; gunakan build command `npm run build`.
-4. Pada **Environment Variables**, tambahkan `GNEWS_API_KEY` jika ingin GNews menjadi provider utama.
-5. Klik **Deploy**. Setiap push baru ke branch production akan membuat deployment baru otomatis.
-
-Di Vercel atau platform hosting lain:
-
-1. Set environment variable `GNEWS_API_KEY` pada Project Settings.
-2. Deploy dengan build command `npm run build`.
-
-Endpoint publik tersedia di `/api/news?limit=6` dan menggunakan cache respons lima menit. Kartu berita menampilkan nama media serta membuka artikel sumber asli di tab baru. Pastikan penggunaan gambar dan atribusi mengikuti lisensi/provider yang dipilih sebelum dipakai untuk publikasi komersial.
-
-## Pemeriksaan
+## Perintah
 
 ```bash
-npm run lint
-npx tsc --noEmit
-npm run build
+npm run dev        # jalankan lokal
+npm run build      # build produksi
+npm run start      # serve build
+npm run lint       # eslint
+npx tsc --noEmit   # type-check
+npm run db:generate  # generate migrasi dari schema (offline)
+npm run db:migrate   # jalankan migrasi ke Postgres
 ```
+
+## Deployment (Vercel)
+
+1. Buat project Vercel, hubungkan repo.
+2. Tambahkan Environment Variables: `DATABASE_URL` (Vercel Postgres / Neon) dan `GNEWS_API_KEY` (opsional).
+3. Jalankan migrasi: `npm run db:migrate`.
+4. Deploy — build command `npm run build`.
+
+## Catatan
+
+- `GNEWS_API_KEY`, `DATABASE_URL` hanya di server. Jangan commit `.env*`.
+- Gambar tempat/event dari OSM tidak tersedia → pakai fallback teks; berita/event dari berita memakai `image` sumber bila ada.
+- Review disimpan di `reviews` dengan `entityId` teks (id OSM `node/123` atau `news:<hash>`).
+- Next.js 16: `middleware` sudah menjadi `proxy.ts`; `params`/`searchParams`/`cookies()`/`headers()` async. Baca `node_modules/next/dist/docs/` sebelum mengubah kode App Router.
