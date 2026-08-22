@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getOSMEvents, getOSMPlaces, type EventItem } from "@/src/lib/osm";
+import { getOSMMapData, type EventItem } from "@/src/lib/osm";
 import { getEventNews } from "@/src/lib/events-from-news";
 import Map, { type MapMarker } from "@/src/components/Map";
 import BackToHome from "@/src/components/BackToHome";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Peta Lokasi Makassar",
@@ -13,16 +13,17 @@ export const metadata: Metadata = {
 };
 
 export default async function PetaPage() {
-  let places: Awaited<ReturnType<typeof getOSMPlaces>> = [];
-  let osmEvents: EventItem[] = [];
+  let mapData: Awaited<ReturnType<typeof getOSMMapData>> = { places: [], events: [] };
   let newsEvents: EventItem[] = [];
   let error = false;
   try {
-    [places, osmEvents, newsEvents] = await Promise.all([getOSMPlaces(), getOSMEvents(), getEventNews(10)]);
+    [mapData, newsEvents] = await Promise.all([getOSMMapData(), getEventNews(10)]);
   } catch {
     error = true;
   }
 
+  const places = mapData.places;
+  const osmEvents = mapData.events;
   const allEvents = [...osmEvents, ...newsEvents];
 
   const markers: MapMarker[] = [

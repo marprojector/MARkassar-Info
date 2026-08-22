@@ -4,7 +4,7 @@ import { getOSMPlaces } from "@/src/lib/osm";
 import PlaceCard from "@/src/components/PlaceCard";
 import BackToHome from "@/src/components/BackToHome";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Jelajah Wisata & Kuliner",

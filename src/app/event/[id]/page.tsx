@@ -8,7 +8,7 @@ import ReviewList from "@/src/components/ReviewList";
 import ReviewForm from "@/src/components/ReviewForm";
 import BackToHome from "@/src/components/BackToHome";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 type Params = Promise<{ id: string }>;
 

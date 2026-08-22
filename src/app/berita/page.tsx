@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getMakassarNews } from "@/src/lib/news";
 import BackToHome from "@/src/components/BackToHome";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Berita Makassar",

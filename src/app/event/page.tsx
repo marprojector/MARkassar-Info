@@ -4,7 +4,7 @@ import { getEventNews } from "@/src/lib/events-from-news";
 import EventCard from "@/src/components/EventCard";
 import BackToHome from "@/src/components/BackToHome";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Event Kota Makassar",

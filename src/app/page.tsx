@@ -5,7 +5,7 @@ import LiveRefresh from "./live-refresh";
 import PlaceCard from "@/src/components/PlaceCard";
 import RealtimeFeed from "@/src/components/RealtimeFeed";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 const latestStories = [
   { category: "Teknologi", title: "Era baru kecerdasan buatan dimulai dari ruang kerja kita", excerpt: "Bagaimana AI mengubah cara tim kecil membangun produk yang berdampak besar.", time: "12 menit lalu", image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=85" },

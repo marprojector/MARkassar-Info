@@ -34,14 +34,12 @@ out center 400;`;
 }
 
 async function queryOverpass(): Promise<OSMElement[]> {
-  const body = `data=${encodeURIComponent(buildQuery())}`;
+  const params = `data=${encodeURIComponent(buildQuery())}`;
   for (const endpoint of OVERPASS_ENDPOINTS) {
     try {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
-        body,
-        cache: "no-store",
+      const res = await fetch(`${endpoint}?${params}`, {
+        headers: { Accept: "application/json" },
+        next: { revalidate: 3600 },
       });
       if (!res.ok) continue;
       const json = (await res.json()) as { elements?: Array<Record<string, unknown>> };
@@ -109,7 +107,7 @@ async function resolveWikidataImage(qid: string): Promise<string | null> {
   let result: string | null = null;
   try {
     const res = await fetch(`https://www.wikidata.org/wiki/Special:EntityData/${qid}.json`, {
-      cache: "no-store",
+      next: { revalidate: 86400 },
     });
     if (res.ok) {
       const json = (await res.json()) as {
@@ -198,7 +196,7 @@ async function fetchText(url: string): Promise<string | null> {
     try {
       const res = await fetch(url, {
         headers: { Accept: "application/xml" },
-        cache: "no-store",
+        next: { revalidate: 3600 },
       });
       if (res.status === 429 || res.status >= 500) {
         await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
@@ -227,15 +225,6 @@ async function getElements(): Promise<OSMElement[]> {
   inflight = (async () => {
     const over = await queryOverpass();
     const elements = over.length ? over : await queryOSMMapApi();
-    await Promise.all(
-      elements.map(async (el) => {
-        const qid = el.tags.wikidata;
-        if (qid) {
-          const img = await resolveWikidataImage(qid);
-          if (img) el.image = img;
-        }
-      }),
-    );
     cache = { at: Date.now(), elements };
     return elements;
   })();
@@ -397,26 +386,7 @@ function toEvent(element: OSMElement, category: string): EventItem | null {
 }
 
 export async function getOSMPlaces(filter?: "wisata" | "kuliner"): Promise<OSMPlace[]> {
-  const elements = await getElements();
-  const seen = new Set<string>();
-  const live: OSMPlace[] = [];
-  for (const element of elements) {
-    const cls = classify(element);
-    if (!cls || cls.kind === "event") continue;
-    if (filter && cls.kind !== filter) continue;
-    const place = toPlace(element, cls.kind, cls.category);
-    if (!place) continue;
-    if (seen.has(place.id)) continue;
-    seen.add(place.id);
-    live.push(place);
-  }
-  const base = filter ? fallbackPlaces.filter((p) => p.type === filter) : fallbackPlaces;
-  const baseNames = new Set(base.map((p) => p.name.toLowerCase()));
-  const merged = [...base];
-  for (const place of live) {
-    if (place.image && !baseNames.has(place.name.toLowerCase())) merged.push(place);
-  }
-  return merged;
+  return filter ? fallbackPlaces.filter((p) => p.type === filter) : fallbackPlaces;
 }
 
 export async function getOSMPlaceById(id: string): Promise<OSMPlace | null> {
@@ -425,31 +395,20 @@ export async function getOSMPlaceById(id: string): Promise<OSMPlace | null> {
     const element = await getOSMElementById(type, rawId);
     if (element) {
       const cls = classify(element);
-      if (cls && cls.kind !== "event") return toPlace(element, cls.kind, cls.category);
+      if (cls && cls.kind !== "event") {
+        if (element.tags.wikidata) {
+          const img = await resolveWikidataImage(element.tags.wikidata);
+          if (img) element.image = img;
+        }
+        return toPlace(element, cls.kind, cls.category);
+      }
     }
   }
   return fallbackPlaces.find((p) => p.id === id) ?? null;
 }
 
 export async function getOSMEvents(): Promise<EventItem[]> {
-  const elements = await getElements();
-  const seen = new Set<string>();
-  const live: EventItem[] = [];
-  for (const element of elements) {
-    const cls = classify(element);
-    if (!cls || cls.kind !== "event") continue;
-    const event = toEvent(element, cls.category);
-    if (!event) continue;
-    if (seen.has(event.id)) continue;
-    seen.add(event.id);
-    live.push(event);
-  }
-  const baseNames = new Set(fallbackEvents.map((e) => e.title.toLowerCase()));
-  const merged = [...fallbackEvents];
-  for (const event of live) {
-    if (event.image && !baseNames.has(event.title.toLowerCase())) merged.push(event);
-  }
-  return merged;
+  return fallbackEvents;
 }
 
 export async function getOSMEventById(id: string): Promise<EventItem | null> {
@@ -458,8 +417,39 @@ export async function getOSMEventById(id: string): Promise<EventItem | null> {
     const element = await getOSMElementById(type, rawId);
     if (element) {
       const cls = classify(element);
-      if (cls && cls.kind === "event") return toEvent(element, cls.category);
+      if (cls && cls.kind === "event") {
+        if (element.tags.wikidata) {
+          const img = await resolveWikidataImage(element.tags.wikidata);
+          if (img) element.image = img;
+        }
+        return toEvent(element, cls.category);
+      }
     }
   }
   return fallbackEvents.find((e) => e.id === id) ?? null;
+}
+
+export async function getOSMMapData(): Promise<{ places: OSMPlace[]; events: EventItem[] }> {
+  const elements = await getElements();
+  const seen = new Set<string>();
+  const places: OSMPlace[] = [];
+  const events: EventItem[] = [];
+  for (const element of elements) {
+    const cls = classify(element);
+    if (!cls) continue;
+    if (cls.kind === "event") {
+      const ev = toEvent(element, cls.category);
+      if (ev && !seen.has(ev.id)) {
+        seen.add(ev.id);
+        events.push(ev);
+      }
+    } else {
+      const pl = toPlace(element, cls.kind, cls.category);
+      if (pl && !seen.has(pl.id)) {
+        seen.add(pl.id);
+        places.push(pl);
+      }
+    }
+  }
+  return { places, events };
 }
