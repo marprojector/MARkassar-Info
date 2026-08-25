@@ -1,3 +1,5 @@
+<img width="1710" height="991" alt="Screenshot 2026-08-26 at 01 46 06" src="https://github.com/user-attachments/assets/0075e41b-4d90-44b9-a415-3f225f7cdf27" />
+
 # MARkassar Info https://markassar-info.vercel.app/
 
 
